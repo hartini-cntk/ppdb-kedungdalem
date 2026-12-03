@@ -7,13 +7,16 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <style>
+        .navbar.bg-primary.student-navbar { background: #103765 !important; box-shadow: 0 2px 10px rgba(16, 55, 101, .16); }
+    </style>
     <title>Formulir Pendaftaran - PPDB SDN Kedung Dalem 1</title>
 </head>
 
 <body class="bg-light">
 
     <!-- Navbar -->
-    <nav class="navbar bg-primary">
+    <nav class="navbar bg-primary student-navbar">
         <div class="container">
             <a href="/dashboard" class="navbar-brand text-white fw-bold">
                 SDN Kedung Dalem 1

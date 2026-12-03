@@ -145,6 +145,44 @@
             box-shadow: 0 7px 18px rgba(23, 105, 194, .2);
         }
 
+        .registration-countdown-card {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .countdown-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 52px;
+        }
+
+        .countdown-value {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 56px;
+            border: 1px solid rgba(22, 116, 209, .25);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, .58);
+            color: #103765;
+            font-size: 1.65rem;
+            font-weight: 600;
+            line-height: 1;
+            box-shadow: 0 4px 12px rgba(16, 55, 101, .08);
+        }
+
+        .countdown-label {
+            color: #14569c;
+            font-size: .58rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
         .hero-button:hover {
             color: white;
             transform: translateY(-3px);
@@ -364,6 +402,13 @@
         }
 
         @media (max-width: 576px) {
+            .registration-countdown-card {
+                padding: 8px 10px;
+            }
+
+            .registration-countdown-card #countdown-pendaftaran {
+                gap: 4px;
+            }
             .brand-name {
                 font-size: 15px;
             }
@@ -469,23 +514,37 @@
                         pendaftaran secara online dengan mudah.
                     </p>
 
-                    @if ($pendaftaranDitutup)
-                        <button type="button"
-                                class="hero-button"
-                                disabled>
-                            @if ($belumDibuka)
-                                Pendaftaran Belum Dibuka
-                            @elseif ($sudahDitutup)
-                                Pendaftaran Ditutup
-                            @else
-                                Kuota Pendaftaran Penuh
-                            @endif
-                        </button>
-                    @else
-                        <a href="/akses-ppdb" class="hero-button">
-                            Mulai Pendaftaran <span>→</span>
-                        </a>
-                    @endif
+                    <div class="d-flex flex-nowrap align-items-center gap-2">
+                        @if ($pendaftaranDitutup)
+                            <button type="button"
+                                    class="hero-button"
+                                    disabled>
+                                @if ($belumDibuka)
+                                    Pendaftaran Belum Dibuka
+                                @elseif ($sudahDitutup)
+                                    Pendaftaran Ditutup
+                                @else
+                                    Kuota Pendaftaran Penuh
+                                @endif
+                            </button>
+                        @else
+                            <a href="/akses-ppdb" class="hero-button">
+                                Mulai Pendaftaran <span>→</span>
+                            </a>
+                        @endif
+
+                        @if ($belumDibuka && $pengaturan->tanggal_buka)
+                            <div class="text-center" role="status" aria-live="polite" aria-label="Hitung mundur pembukaan pendaftaran">
+                                <span class="d-block small fw-semibold text-primary mb-1">Pendaftaran dibuka dalam</span>
+                                <div id="countdown-pendaftaran" class="registration-countdown-card" data-waktu-buka="{{ $pengaturan->tanggal_buka->timestamp * 1000 }}">
+                                    <div class="countdown-unit"><span class="countdown-value" data-unit="hari">00</span><span class="countdown-label">Hari</span></div>
+                                    <div class="countdown-unit"><span class="countdown-value" data-unit="jam">00</span><span class="countdown-label">Jam</span></div>
+                                    <div class="countdown-unit"><span class="countdown-value" data-unit="menit">00</span><span class="countdown-label">Menit</span></div>
+                                    <div class="countdown-unit"><span class="countdown-value" data-unit="detik">00</span><span class="countdown-label">Detik</span></div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
 
                 </div>
 
@@ -747,5 +806,38 @@
         </div>
     </footer>
 
+
+    @if ($belumDibuka && $pengaturan->tanggal_buka)
+        <script>
+            (() => {
+                const timer = document.getElementById('countdown-pendaftaran');
+                if (!timer) return;
+
+                const waktuBuka = Number(timer.dataset.waktuBuka);
+                const perbaruiHitungMundur = () => {
+                    const sisa = waktuBuka - Date.now();
+                    if (sisa <= 0) {
+                        timer.textContent = 'Pendaftaran segera dibuka';
+                        window.location.reload();
+                        return;
+                    }
+
+                    const totalDetik = Math.floor(sisa / 1000);
+                    const nilai = {
+                        hari: Math.floor(totalDetik / 86400),
+                        jam: Math.floor((totalDetik % 86400) / 3600),
+                        menit: Math.floor((totalDetik % 3600) / 60),
+                        detik: totalDetik % 60,
+                    };
+                    Object.entries(nilai).forEach(([unit, angka]) => {
+                        timer.querySelector(`[data-unit="${unit}"]`).textContent = String(angka).padStart(2, '0');
+                    });
+                };
+
+                perbaruiHitungMundur();
+                window.setInterval(perbaruiHitungMundur, 1000);
+            })();
+        </script>
+    @endif
 </body>
 </html>

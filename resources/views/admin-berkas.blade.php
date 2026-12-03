@@ -44,6 +44,7 @@
             <p class="text-secondary">
                 Periksa dan verifikasi berkas persyaratan calon siswa.
             </p>
+            <a href="/admin/dashboard" class="btn btn-outline-primary mt-2">Kembali</a>
 
         </div>
 
@@ -118,13 +119,10 @@
 
                         <div class="mt-3">
 
-                            <a
-                                href="{{ asset('storage/' . $item->nama_file) }}"
-                                target="_blank"
-                                class="btn btn-sm btn-outline-secondary"
-                            >
+                            <a href="/admin/berkas/{{ $item->id_berkas }}/preview" class="btn btn-sm btn-outline-secondary">
                                 Lihat Berkas
                             </a>
+                            <a href="{{ asset('storage/' . $item->nama_file) }}" download="{{ basename($item->nama_file) }}" class="btn btn-sm btn-outline-success">Simpan Berkas</a>
 
 
                             @if ($item->status !== 'Diterima')

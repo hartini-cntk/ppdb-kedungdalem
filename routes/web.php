@@ -226,7 +226,7 @@ Route::get('/admin/dashboard', function () {
         'pendaftarTerbaru'
     ));
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -254,7 +254,7 @@ Route::post('/admin/profile', function (Request $request) {
     $user->save();
 
     return redirect('/admin/dashboard')->with('profile_success', 'Profil admin berhasil diperbarui.');
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 // DATA PENDAFTAR ADMIN
 // ==========================
 
@@ -267,7 +267,7 @@ Route::get('/admin/pendaftar', function () {
         compact('pendaftarans')
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 Route::get('/admin/pendaftar/{id}', function ($id) {
 
@@ -278,7 +278,7 @@ Route::get('/admin/pendaftar/{id}', function ($id) {
         compact('pendaftaran')
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -301,7 +301,7 @@ Route::post('/admin/pendaftar/{id}/catatan', function (Request $request, $id) {
         'Catatan perbaikan berhasil disimpan.'
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 Route::delete('/admin/pendaftar/{id}/catatan', function ($id) {
@@ -317,7 +317,7 @@ Route::delete('/admin/pendaftar/{id}/catatan', function ($id) {
         'Catatan perbaikan berhasil dihapus.'
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -359,7 +359,7 @@ Route::post('/admin/pendaftar/{id}/terima-semua-berkas', function ($id) {
         $jumlahDiubah . ' berkas berhasil diterima.'
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -386,7 +386,7 @@ Route::post('/admin/pendaftar/{id}/verifikasi', function ($id) {
         'Pendaftaran berhasil diverifikasi.'
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -450,7 +450,7 @@ Route::post('/admin/pendaftar/{id}/lulus', function ($id) {
         'Pendaftar dinyatakan Lulus.'
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -477,13 +477,22 @@ Route::post('/admin/pendaftar/{id}/tidak-lulus', function ($id) {
         'Pendaftar dinyatakan Tidak Lulus.'
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 
 // ==========================
 // BERKAS ADMIN
 // ==========================
 
+Route::get('/admin/berkas/{id}/preview', function (Request $request, $id) {
+    abort_unless($request->user()->role === 'admin', 403);
+    $berkas = Berkas::with('pendaftaran')->findOrFail($id);
+    $fileUrl = asset('storage/' . $berkas->nama_file);
+    $backUrl = $request->query('from') === 'pendaftar'
+        ? url('/admin/pendaftar/' . $berkas->id_pendaftaran)
+        : url('/admin/berkas');
+    return view('admin-berkas-preview', compact('berkas', 'fileUrl', 'backUrl'));
+})->middleware(['auth', 'admin']);
 Route::get('/admin/berkas', function () {
 
     $berkas = Berkas::with('pendaftaran')
@@ -495,17 +504,17 @@ Route::get('/admin/berkas', function () {
         compact('berkas')
     );
 
-})->middleware('auth');
+})->middleware(['auth', 'admin']);
 
 Route::post('/admin/berkas/{id}/terima', [
     BerkasController::class,
     'terima'
-])->middleware('auth');
+])->middleware(['auth', 'admin']);
 
 Route::post('/admin/berkas/{id}/tolak', [
     BerkasController::class,
     'tolak'
-])->middleware('auth');
+])->middleware(['auth', 'admin']);
 
 
 // ==========================
@@ -515,17 +524,17 @@ Route::post('/admin/berkas/{id}/tolak', [
 Route::post('/admin/pengaturan-kuota', [
     PengaturanPpdbController::class,
     'update'
-])->middleware('auth');
+])->middleware(['auth', 'admin']);
 
 Route::post('/admin/pengaturan-jadwal', [
     PengaturanPpdbController::class,
     'updateJadwal'
-])->middleware('auth');
+])->middleware(['auth', 'admin']);
 
 Route::post('/admin/pengaturan-daftar-ulang', [
     PengaturanPpdbController::class,
     'updateDaftarUlang'
-])->middleware('auth');
+])->middleware(['auth', 'admin']);
 
 
 // ==========================

@@ -96,9 +96,11 @@
 
             <a href="/" class="navbar-brand text-white fw-bold d-flex align-items-center gap-2"><img src="{{ asset('images/logo-sekolah.png') }}" alt="Logo SDN Kedung Dalam 1" style="width:38px;height:38px;object-fit:contain;"><span>SDN Kedung Dalam 1</span></a>
 
-            <a href="/akses-ppdb" class="btn btn-light px-4">
-                Kembali
-            </a>
+            @unless ($adminOnly ?? false)
+                <a href="/akses-ppdb" class="btn btn-light px-4">
+                    Kembali
+                </a>
+            @endunless
 
         </div>
 

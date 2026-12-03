@@ -148,7 +148,7 @@
     </style>
 </head>
 
-<body>
+<body data-hide-theme-toggle>
 
 @php
     // Tiga dokumen yang wajib diterima admin
@@ -202,9 +202,9 @@
             SDN Kedung Dalem 1
         </a>
 
-        <a href="/admin/pendaftar" class="btn btn-light btn-sm">
-            Kembali
-        </a>
+        <div class="navbar-actions">
+            <a href="/admin/pendaftar" class="btn btn-light btn-sm">Kembali</a>
+        </div>
     </div>
 </nav>
 
@@ -506,10 +506,14 @@
 
                         <div class="d-flex flex-wrap gap-2 align-items-start">
 
-                            <a href="{{ asset('storage/' . $berkas->nama_file) }}"
-                                target="_blank" rel="noopener noreferrer"
+                            <a href="/admin/berkas/{{ $berkas->id_berkas }}/preview?from=pendaftar"
                                 class="btn btn-sm btn-outline-primary">
                                 Lihat Berkas
+                            </a>
+                            <a href="{{ asset('storage/' . $berkas->nama_file) }}"
+                                download="{{ basename($berkas->nama_file) }}"
+                                class="btn btn-sm btn-outline-success">
+                                Simpan Berkas
                             </a>
 
                             @if ($berkas->status === 'Diterima')

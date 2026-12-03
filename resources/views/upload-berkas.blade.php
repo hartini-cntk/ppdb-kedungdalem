@@ -2,7 +2,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <style>`r`n        .navbar {`r`n            background: #103765 !important;`r`n            box-shadow: 0 2px 10px rgba(16, 55, 101, 0.16);`r`n        }`r`n    </style>
+    <style>
+        .navbar.bg-primary.student-navbar { background: #103765 !important; box-shadow: 0 2px 10px rgba(16, 55, 101, .16); }
+    </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -51,7 +53,7 @@
     @endphp
 
     <!-- Navbar -->
-    <nav class="navbar bg-primary">
+    <nav class="navbar bg-primary student-navbar">
         <div class="container">
             <a href="/dashboard" class="navbar-brand text-white fw-bold">
                 SDN Kedung Dalem 1
