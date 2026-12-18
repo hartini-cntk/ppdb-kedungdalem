@@ -147,7 +147,9 @@
         }
 
         .sidebar a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             padding: 13px 15px;
             margin-bottom: 9px;
             border-radius: 8px;
@@ -156,10 +158,24 @@
             font-size: 14px;
         }
 
+        .sidebar a::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            flex: 0 0 8px;
+            border-radius: 50%;
+            background: #b8c5d1;
+        }
+
         .sidebar a:hover,
         .sidebar a.active {
             background: #1769c2;
             color: white;
+        }
+
+        .sidebar a:hover::before,
+        .sidebar a.active::before {
+            background: white;
         }
 
         .main { flex: 1; min-width: 0; padding: 35px; }

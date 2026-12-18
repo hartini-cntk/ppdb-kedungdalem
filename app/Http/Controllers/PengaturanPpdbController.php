@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\PengaturanPpdb;
 
 class PengaturanPpdbController extends Controller
@@ -18,15 +19,25 @@ class PengaturanPpdbController extends Controller
     // Mengatur kuota PPDB
     public function update(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'kuota' => 'required|integer|min:1',
         ]);
 
-        $pengaturan = $this->getPengaturan();
+        DB::transaction(function () use ($validated) {
+            $pengaturan = PengaturanPpdb::query()
+                ->lockForUpdate()
+                ->first();
 
-        $pengaturan->update([
-            'kuota' => $request->kuota,
-        ]);
+            if (!$pengaturan) {
+                throw new \RuntimeException(
+                    'Pengaturan PPDB belum tersedia.'
+                );
+            }
+
+            $pengaturan->update([
+                'kuota' => $validated['kuota'],
+            ]);
+        }, 5);
 
         return redirect('/admin/dashboard#kuota')->with(
             'success',

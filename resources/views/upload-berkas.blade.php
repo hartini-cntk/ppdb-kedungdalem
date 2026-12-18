@@ -103,17 +103,8 @@
             <div class="alert alert-warning">
                 <strong>Berkas sudah dikunci.</strong>
                 <p class="mb-0 mt-1">
-                    Pendaftaran kamu sudah mencapai tahap verifikasi
-                    atau keputusan akhir. Kamu masih bisa melihat
-                    berkas, tetapi tidak dapat menambah atau menggantinya.
+                    Masa pendaftaran sudah ditutup atau hasil seleksi sudah ditetapkan. Kamu masih bisa melihat berkas yang sudah diunggah.
                 </p>
-            </div>
-        @else
-            <div class="alert alert-info">
-                <strong>Informasi:</strong>
-                Format file yang diterima adalah JPG, JPEG, PNG, atau PDF.
-                Ukuran maksimal setiap file adalah 2 MB.
-                Dokumen bertanda (*) wajib diunggah.
             </div>
         @endif
 

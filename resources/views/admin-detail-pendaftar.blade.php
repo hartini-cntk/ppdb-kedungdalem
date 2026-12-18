@@ -516,36 +516,37 @@
                                 Simpan Berkas
                             </a>
 
-                            @if ($berkas->status === 'Diterima')
+                            @if (in_array($berkas->status, ['Diterima', 'Ditolak']))
 
-                                <span class="badge text-bg-success py-2 px-3">
-                                    Sudah Diterima
+                                <span class="badge {{ $berkas->status === 'Diterima' ? 'text-bg-success' : 'text-bg-primary' }} py-2 px-3">
+                                    Sudah {{ $berkas->status }}
                                 </span>
 
-                            @elseif ($berkas->status === 'Ditolak')
+                                @if (!in_array($pendaftaran->status, ['Lulus', 'Tidak Lulus']))
+                                    <form method="POST"
+                                        action="/admin/berkas/{{ $berkas->id_berkas }}/batalkan-keputusan"
+                                        onsubmit="return confirm('Batalkan keputusan dan kembalikan berkas ke Menunggu Verifikasi?')">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            Batalkan Keputusan
+                                        </button>
+                                    </form>
+                                @endif
 
-                                <span class="badge text-bg-primary py-2 px-3">
-                                    Sudah Ditolak
-                                </span>
-
-                            @else
+                            @elseif (!in_array($pendaftaran->status, ['Lulus', 'Tidak Lulus']))
 
                                 <form method="POST"
-                                    action="/admin/berkas/{{ $berkas->id_berkas }}/terima">
+                                    action="/admin/berkas/{{ $berkas->id_berkas }}/terima"
+                                    onsubmit="return confirm('Terima berkas ini?')">
                                     @csrf
-
-                                    <button type="submit" class="btn btn-sm btn-success">
-                                        Terima
-                                    </button>
+                                    <button type="submit" class="btn btn-sm btn-success">Terima</button>
                                 </form>
 
                                 <form method="POST"
-                                    action="/admin/berkas/{{ $berkas->id_berkas }}/tolak">
+                                    action="/admin/berkas/{{ $berkas->id_berkas }}/tolak"
+                                    onsubmit="return confirm('Tolak berkas ini?')">
                                     @csrf
-
-                                    <button type="submit" class="btn btn-sm btn-primary">
-                                        Tolak
-                                    </button>
+                                    <button type="submit" class="btn btn-sm btn-primary">Tolak</button>
                                 </form>
 
                             @endif
@@ -564,6 +565,7 @@
 
         </div>
 
+        @if ($pendaftaran->status !== 'Lulus')
         <!-- CATATAN PERBAIKAN -->
         <div class="detail-card p-3 p-md-4 mb-4">
 
@@ -618,6 +620,7 @@
             @endif
 
         </div>
+        @endif
 
         <!-- STATUS PENDAFTARAN -->
         <div class="detail-card p-3 p-md-4">
@@ -694,6 +697,7 @@
 
                 @endforeach
 
+                @if ($pendaftaran->status !== 'Lulus')
                 <div class="checklist-item d-flex justify-content-between align-items-center gap-2">
 
                     <span>Catatan perbaikan sudah diselesaikan</span>
@@ -705,6 +709,7 @@
                     @endif
 
                 </div>
+                @endif
 
             </div>
 
@@ -713,7 +718,7 @@
                 <div class="d-flex flex-wrap gap-2">
 
                     <!-- TOMBOL VERIFIKASI PENDAFTARAN -->
-                    @if (!$pendaftaranSudahDiverifikasi)
+                    @if (!$pendaftaranSudahDiverifikasi && $semuaBerkasDiterima)
 
                         <form method="POST"
                             action="/admin/pendaftar/{{ $pendaftaran->id }}/verifikasi">
@@ -781,7 +786,7 @@
 
                 @endif
 
-                @if (!$pendaftaranSudahDiverifikasi)
+                @if (!$pendaftaranSudahDiverifikasi && $semuaBerkasDiterima)
 
                     <div class="alert alert-info mt-3 mb-0">
                         Admin harus memeriksa data siswa, alamat, dan data orang tua

@@ -125,43 +125,36 @@
                             <a href="{{ asset('storage/' . $item->nama_file) }}" download="{{ basename($item->nama_file) }}" class="btn btn-sm btn-outline-success">Simpan Berkas</a>
 
 
-                            @if ($item->status !== 'Diterima')
+                            @if (in_array($item->status, ['Diterima', 'Ditolak']))
 
-                                <form
-                                    method="POST"
+                                @if (!in_array($item->pendaftaran->status, ['Lulus', 'Tidak Lulus']))
+                                    <form method="POST"
+                                        action="/admin/berkas/{{ $item->id_berkas }}/batalkan-keputusan"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Batalkan keputusan dan kembalikan berkas ke Menunggu Verifikasi?')">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            Batalkan Keputusan
+                                        </button>
+                                    </form>
+                                @endif
+
+                            @elseif (!in_array($item->pendaftaran->status, ['Lulus', 'Tidak Lulus']))
+
+                                <form method="POST"
                                     action="/admin/berkas/{{ $item->id_berkas }}/terima"
                                     class="d-inline"
-                                >
+                                    onsubmit="return confirm('Terima berkas ini?')">
                                     @csrf
-
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-success"
-                                    >
-                                        Terima
-                                    </button>
-
+                                    <button type="submit" class="btn btn-sm btn-success">Terima</button>
                                 </form>
 
-                            @endif
-
-
-                            @if ($item->status !== 'Ditolak')
-
-                                <form
-                                    method="POST"
+                                <form method="POST"
                                     action="/admin/berkas/{{ $item->id_berkas }}/tolak"
                                     class="d-inline"
-                                >
+                                    onsubmit="return confirm('Tolak berkas ini?')">
                                     @csrf
-
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-primary"
-                                    >
-                                        Tolak
-                                    </button>
-
+                                    <button type="submit" class="btn btn-sm btn-primary">Tolak</button>
                                 </form>
 
                             @endif

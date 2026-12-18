@@ -377,6 +377,30 @@ Route::post('/admin/pendaftar/{id}/verifikasi', function ($id) {
         );
     }
 
+    $jenisBerkasWajib = [
+        'Kartu Keluarga',
+        'Akta Kelahiran',
+        'KTP Ibu',
+    ];
+
+    $jenisBerkasDiterima = Berkas::where(
+        'id_pendaftaran',
+        $pendaftaran->id
+    )->whereIn(
+        'jenis_berkas',
+        $jenisBerkasWajib
+    )->where(
+        'status',
+        'Diterima'
+    )->pluck('jenis_berkas')->unique()->all();
+
+    if (count(array_diff($jenisBerkasWajib, $jenisBerkasDiterima)) > 0) {
+        return back()->with(
+            'error',
+            'Semua berkas wajib harus diterima sebelum pendaftaran dapat diverifikasi.'
+        );
+    }
+
     $pendaftaran->update([
         'status' => 'Terverifikasi',
     ]);
@@ -514,6 +538,11 @@ Route::post('/admin/berkas/{id}/terima', [
 Route::post('/admin/berkas/{id}/tolak', [
     BerkasController::class,
     'tolak'
+])->middleware(['auth', 'admin']);
+
+Route::post('/admin/berkas/{id}/batalkan-keputusan', [
+    BerkasController::class,
+    'batalkanKeputusan'
 ])->middleware(['auth', 'admin']);
 
 
